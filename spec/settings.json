@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "timezone": "Europe/Bucharest",
+  "window_hours": [9, 10, 11, 12],
+  "early_hours": [5, 6],
+  "levels": {
+    "comment": "European Air Quality Index, revised bands (ETC HE Report 2024/17), hourly values in ug/m3: lowest value of the band.",
+    "poor": {"no2": 61, "pm10": 121, "pm2_5": 51},
+    "very_poor": {"no2": 101, "pm10": 196, "pm2_5": 91}
+  },
+  "decisions": {
+    "fine": "Outdoor time as usual",
+    "no_sport": "Outside is fine, but no sport or intense play",
+    "indoors": "No outdoor time",
+    "insufficient": "Insufficient data"
+  },
+  "freshness_hours": {"fetch": 3, "measured": 3, "forecast_run": 48},
+  "criteria": {
+    "C1_min_caught": 0.80, "C2_max_false": 0.30, "C3_flagged": 1.0, "C4_labelled": 1.0,
+    "C5_seeded": 60, "C6_drifts": 10, "C6_min_caught": 9, "C6_max_alerts": 5, "seed": 20261222
+  },
+  "stations": [
+    {"code": "RO0065A", "id": "B-1", "area": "Lacul Morii", "lat": 44.4473, "lon": 26.0367},
+    {"code": "RO0066A", "id": "B-2", "area": "Titan", "lat": 44.4180, "lon": 26.1608},
+    {"code": "RO0067A", "id": "B-3", "area": "Mihai Bravu", "lat": 44.4449, "lon": 26.1273},
+    {"code": "RO0068A", "id": "B-4", "area": "Berceni", "lat": 44.3839, "lon": 26.1250},
+    {"code": "RO0069A", "id": "B-5", "area": "Drumul Taberei", "lat": 44.4195, "lon": 26.0336},
+    {"code": "RO0070A", "id": "B-6", "area": "Cercul Militar", "lat": 44.4350, "lon": 26.0983},
+    {"code": "RO0071A", "id": "B-7", "area": "Măgurele", "lat": 44.3492, "lon": 26.0308},
+    {"code": "RO0229A", "id": "B-9", "area": "north-west", "lat": 44.4918, "lon": 26.0309},
+    {"code": "RO0230A", "id": "B-10", "area": "west", "lat": 44.4604, "lon": 25.9874},
+    {"code": "RO0231A", "id": "B-11", "area": "south-west", "lat": 44.3697, "lon": 25.9748}
+  ]
+}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pollution alerts a school can defend: dashboard</title>
+<meta name="description" content="Bucharest air forecast for the next school morning, by station, with the source and time of every figure.">
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e7ee; --bg:#fbfcfe; --blue:#0f6ea3;
+          --good:#0aac23; --warn:#fbb315; --bad:#dc3c3d; --na:#8a93a3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:860px; margin:0 auto; padding:16px; }
+  nav, .note { font-size:14px; color:var(--muted); }
+  a { color:var(--blue); }
+  h1 { font-size:26px; line-height:1.25; margin:12px 0 4px; }
+  h2 { font-size:19px; margin:28px 0 8px; }
+  .lead { color:var(--muted); margin:0 0 12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  select, button { font:inherit; min-height:44px; padding:6px 12px; border-radius:8px; border:1px solid #b9c1ce; background:#fff; color:var(--ink); }
+  button { cursor:pointer; }
+  .decision { font-size:24px; font-weight:650; line-height:1.25; margin:14px 0 4px; display:flex; gap:10px; align-items:center; }
+  .decision svg { flex:none; }
+  .approval { border-left:4px solid var(--warn); padding:4px 0 4px 10px; margin:12px 0; }
+  .grid { display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:760px) { .grid { grid-template-columns:1.1fr 1fr; } }
+  .figs { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:12px; }
+  .fig { border:1px solid var(--line); border-radius:8px; padding:10px; font-size:14px; }
+  .fig b { font-size:22px; font-weight:600; }
+  .tag { display:inline-block; border:1px solid var(--muted); color:var(--muted); border-radius:999px; padding:0 8px; font-size:12px; }
+  .fig div { color:var(--muted); }
+  #map { width:100%; height:auto; display:block; }
+  #map g { cursor:pointer; }
+  #map g:focus-visible circle.hit, #map g.on circle.hit { stroke:var(--ink); stroke-width:2; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--muted); margin-top:8px; }
+  .legend span { display:inline-flex; gap:5px; align-items:center; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="https://serbantica.github.io/">Home</a> · <a href="https://serbantica.github.io/cases/school-air/">Case page: Pollution alerts a school can defend</a></nav>
+  <h1>Can the children play outside?</h1>
+  <p class="lead">Bucharest, <span id="when">next school morning</span>. A demonstration, not health advice and not an official warning.</p>
+
+  <div class="card">
+    <div class="row"><label for="pick">Station nearest the school</label> <select id="pick"></select> <button id="again" type="button">Check for newer data</button></div>
+    <div class="decision" id="decision" aria-live="polite">Loading…</div>
+    <p class="note" id="why"></p>
+    <p class="note" id="miss"></p>
+    <p class="approval" id="approval"></p>
+    <div class="figs" id="figs"></div>
+    <p class="note" id="asof"></p>
+  </div>
+
+  <h2>All stations</h2>
+  <div class="grid">
+    <div class="card"><svg id="map" viewBox="0 0 400 320" role="group" aria-label="Stations by position; choose one"></svg><div class="legend" id="legend"></div></div>
+    <div class="card scroll"><table id="all"><thead><tr><th>Station</th><th>Draft decision</th><th>Chance of poor air (our estimate)</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <h2>How far to trust it</h2>
+  <div class="card scroll"><table id="criteria"><thead><tr><th>ID</th><th>Verdict</th><th>Measured</th><th>Threshold</th></tr></thead><tbody></tbody></table>
+  <p class="note" id="tested"></p></div>
+
+  <h2>What feeds this page</h2>
+  <p class="note">Every figure above is a <b>model</b> value, not a measurement. The official network's live readings need an account, requested and not yet granted; its public archive at the European Environment Agency stops on 23 November 2026. That archive is what the results are checked against. "Poor" and "very poor" follow the European Air Quality Index. Forecasts: CAMS Europe and DWD ICON-EU, through <a href="https://open-meteo.com/">Open-Meteo</a>. Measurements: <a href="https://www.eea.europa.eu/">EEA</a>.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
+const NS = "http://www.w3.org/2000/svg";
+const mk = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text != null) n.textContent = text; return n; };
+// Shape and colour together, so the state never depends on colour alone.
+const LEVELS = {
+  fine: ["var(--good)", "As usual", "M-4 0 L-1 3 L4 -3"],
+  no_sport: ["var(--warn)", "No sport outside", "M0 -5 L0 1 M0 4 L0 4.6"],
+  indoors: ["var(--bad)", "Stay indoors", "M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5"],
+  insufficient: ["var(--na)", "Insufficient data", "M-4 0 L4 0"],
+};
+function mark(level, x, y) {
+  const g = mk("g", { transform: `translate(${x} ${y})` });
+  g.append(mk("circle", { r: 10, fill: LEVELS[level][0], class: "hit" }),
+    mk("path", { d: LEVELS[level][2], stroke: level === "no_sport" ? "#1d2433" : "#fff", "stroke-width": 2.2, "stroke-linecap": "round", fill: "none" }));
+  return g;
+}
+function icon(level) { const s = mk("svg", { viewBox: "-11 -11 22 22", width: 26, height: 26, "aria-hidden": "true" }); s.append(mark(level, 0, 0)); return s; }
+
+let trust = null, data = null, chosen = "B-3";
+const fmt = (t, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", ...o }).format(new Date(t));
+
+// Second lock on criterion C5: the page is a file, so it can go stale after it was built.
+// The reader's own clock decides, not the file.
+function state(d) {
+  if (!d) return { stale: true, why: "The latest data could not be loaded." };
+  const age = (Date.now() - new Date(d.generated_at)) / 36e5;
+  if (!(age <= d.stale_after_hours)) return { stale: true, why: `The last update is older than ${d.stale_after_hours} hours.` };
+  if (d.problems.length) return { stale: true, why: "A data feed is missing or out of date: " + d.problems.join("; ") + "." };
+  return { stale: false };
+}
+
+function draw() {
+  const st = state(data), level = (s) => st.stale ? "insufficient" : s.level;
+  const list = data ? data.stations : [];
+  const s = list.find((x) => x.id === chosen) || list[0];
+  const now = s ? level(s) : "insufficient";
+  $("decision").replaceChildren(icon(now), el("span", now === "insufficient" ? "Insufficient data" : s.decision));
+  $("why").textContent = st.stale ? st.why + " No decision is shown, because old data can look like clean air."
+    : `Estimated chance that the air reaches "poor" here between ${data.window[0]}:00 and ${data.window[1]}:00: ${Math.round(s.risk * 100)}%.`;
+  $("miss").textContent = st.stale || !trust ? "" : trust;
+  $("approval").textContent = "Unapproved: no person has checked this draft. In this version the approval step is not running yet.";
+  $("approval").hidden = st.stale;
+  if (data) {
+    $("when").textContent = fmt(data.school_morning + "T10:00:00Z", { weekday: "long", day: "numeric", month: "long" }) + `, ${data.window[0]}:00–${data.window[1]}:00`;
+    $("asof").textContent = `Data as of ${fmt(data.generated_at, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, Bucharest time. Updated about once an hour.`;
+  }
+  const names = { no2: "NO₂", pm2_5: "PM2.5", pm10: "PM10" };
+  $("figs").replaceChildren(...(st.stale || !s ? [] : s.figures.map((f) => {
+    const c = el("div"); c.className = "fig";
+    const v = el("p"); v.style.margin = 0; const b = el("b", Math.round(f.value)); v.append(names[f.pollutant] + " ", b, " " + f.unit);
+    const k = el("span", f.kind); k.className = "tag";
+    c.append(v, k, el("div", `Station ${f.station}, ${fmt(f.time, { hour: "2-digit", minute: "2-digit" })}`), el("div", f.source));
+    return c;
+  })));
+  const pick = $("pick");
+  if (pick.options.length !== list.length) pick.replaceChildren(...list.map((x) => { const o = el("option", `${x.id} · ${x.area}`); o.value = x.id; return o; }));
+  if (s) pick.value = s.id;
+  const svg = $("map"); svg.replaceChildren();
+  const lon = list.map((x) => x.lon), lat = list.map((x) => x.lat);
+  const X = (v) => 50 + (v - Math.min(...lon)) / (Math.max(...lon) - Math.min(...lon)) * 290;
+  const Y = (v) => 30 + (Math.max(...lat) - v) / (Math.max(...lat) - Math.min(...lat)) * 245;
+  for (const x of list) {
+    const g = mark(level(x), X(x.lon), Y(x.lat));
+    g.prepend(mk("circle", { r: 22, fill: "transparent" }));
+    g.append(mk("text", { y: 25, "text-anchor": "middle", "font-size": 12, fill: "#1d2433" }, x.id), mk("title", {}, `${x.id} ${x.area}: ${LEVELS[level(x)][1]}`));
+    g.setAttribute("tabindex", 0); g.setAttribute("role", "button"); g.setAttribute("aria-label", `${x.id} ${x.area}: ${LEVELS[level(x)][1]}`);
+    if (s && x.id === s.id) g.classList.add("on");
+    const go = () => { chosen = x.id; draw(); };
+    g.addEventListener("click", go); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    svg.append(g);
+  }
+  $("legend").replaceChildren(...Object.keys(LEVELS).map((k) => { const x = el("span"); const i = icon(k); i.setAttribute("width", 16); i.setAttribute("height", 16); x.append(i, LEVELS[k][1]); return x; }));
+  $("all").querySelector("tbody").replaceChildren(...list.map((x) => {
+    const tr = el("tr"); tr.append(el("td", `${x.id} ${x.area}`), el("td", LEVELS[level(x)][1]), el("td", st.stale ? "–" : Math.round(x.risk * 100) + "%")); return tr;
+  }));
+}
+
+async function load() {
+  try { const r = await fetch("live.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; data = await r.json(); } catch { /* keep the old data: its age decides */ }
+  draw();
+}
+$("pick").addEventListener("change", (e) => { chosen = e.target.value; draw(); });
+$("again").addEventListener("click", load);
+load(); setInterval(load, 5 * 60 * 1000); setInterval(draw, 60 * 1000);
+
+fetch("data.json").then((r) => r.json()).then((d) => {
+  const m = d.comparison[d.inputs.live_mode];
+  trust = `Do not rely on it alone: on 2026 mornings this forecast missed ${m.bad - m.caught} of ${m.bad} bad ones, and ${m.false} of its ${m.alerts} alerts were false.`;
+  draw();
+  $("criteria").querySelector("tbody").replaceChildren(...Object.entries(d.criteria).map(([id, c]) => {
+    const tr = el("tr"); const v = c.pass === true ? "✓ pass" : c.pass === false ? "✕ fail" : "– not measured";
+    tr.append(el("td", id), el("td", v + (c.simulated ? " (simulated)" : "")), el("td", c.value), el("td", c.threshold)); return tr;
+  }));
+  $("tested").textContent = `Measured on ${d.inputs.station_mornings.toLocaleString("en")} station-mornings, ${d.inputs.test_period[0]} to ${d.inputs.test_period[1]}, none of them used to fit the forecaster. Stage: ${d.stage}.`;
+}).catch(() => { $("tested").textContent = "Results could not be loaded."; });
+</script>
+</body>
+</html>
