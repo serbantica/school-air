@@ -12,8 +12,8 @@ repo: "https://github.com/serbantica/school-air"
 live_url: "https://serbantica.github.io/school-air/"
 intent_owner: "Serban (demo); the sector city hall at a real client"
 publish_check:
-  passed: false
-  date: ""
+  passed: true
+  date: "2026/12/22"
 ---
 
 # Pollution alerts a school can defend
