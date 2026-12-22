@@ -1,6 +1,6 @@
 ---
 title: "Pollution alerts a school can defend"
-summary: "When the agent learns what gets approved and the human stops checking, the harness catches it before a school acts on it."
+summary: "A morning decision on outdoor time, with a source for every number, and a harness that checks the agent and the person who approves it."
 thread: "human-ai"
 sector: "Education (public sector)"
 solution:
@@ -18,7 +18,7 @@ publish_check:
 
 # Pollution alerts a school can defend
 
-> When the agent learns what gets approved and the human stops checking, the harness catches it before a school acts on it.
+> A morning decision on outdoor time, with a source for every number, and a harness that checks the agent and the person who approves it.
 
 ## P — Problem: benefit and beneficiary
 
@@ -150,4 +150,5 @@ If nobody approves by 8:45, the director sees "unapproved" and the raw data. The
 - Evals and thresholds: [eval.py](eval.py), [spec/settings.json](spec/settings.json)
 - Dashboard: [dashboard/index.html](dashboard/index.html), refreshed hourly by [.github/workflows/pages.yml](.github/workflows/pages.yml)
 - Data: [data/archive/mornings.csv](data/archive/mornings.csv), built by [scripts/build_archive.py](scripts/build_archive.py) from the [EEA download service](https://aqportal.discomap.eea.europa.eu/download-data), and from CAMS Europe and DWD ICON-EU forecasts through [Open-Meteo](https://open-meteo.com/) (CC BY 4.0; its free service is for non-commercial use, so a client deployment needs a paid plan)
+- Map background: drawn by [scripts/build_map.py](scripts/build_map.py) from Overture Maps, © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)), Overture Maps Foundation
 - Forecaster: fitted by [scripts/train.py](scripts/train.py)
