@@ -1,0 +1,46 @@
+# Publishes the dashboard (README live_url): the criteria this run computes and the
+# forecasts it fetches. No key and no commit. If a run is late or fails, the page
+# itself says "insufficient data" after 3 hours (criterion C5).
+# Requires Settings -> Pages -> Source: "GitHub Actions".
+name: dashboard
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm run -s eval
+      - run: mkdir -p _site && cp dashboard/index.html _site/ && cp results/eval.json _site/data.json
+      - run: python3 scripts/refresh.py _site/live.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
