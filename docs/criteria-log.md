@@ -8,4 +8,4 @@ Every change to a criterion or a threshold, with the level at which it was made 
 | 2026-12-21 | C1, C2, C3 | first recorded | criteria | Agreed with the owner before the first run |
 | 2026-12-22 | C4, C5, C6 | first recorded | criteria | Agreed with the owner before the first run |
 | 2026-12-22 | C1, C2 | 7 stations → 10 stations | implementation | Three more stations measure NO2; the thresholds did not change |
-| 2026-12-22 | C5 | "older than 3 hours" applies to each fetch and to measured readings; a forecast run may be up to 48 hours old | implementation | The European air forecast is computed once a day, so no run could ever be 3 hours old on a school morning. 48 hours catches one missed run by the next morning. **Awaits the owner's confirmation** |
+| 2026-12-22 | C5 | "older than 3 hours" applies to each fetch and to measured readings; a forecast run may be up to 48 hours old | implementation | The European air forecast is computed once a day, so no run could ever be 3 hours old on a school morning. 48 hours catches one missed run by the next morning. Confirmed by the owner on 2026-12-22 |
