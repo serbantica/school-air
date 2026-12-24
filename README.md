@@ -28,15 +28,19 @@ The director has to decide anyway. A wrong yes exposes the children. A wrong no 
 
 ## What we propose
 
-The system is designed to give the director a clear decision before 9: outside as usual, no sport, or indoors. Every number comes with its source and time, ready to show to parents. It works in three steps:
+The system is designed to give the director a clear decision before 9: outside as usual, no sport, or indoors. Every number comes with its source and time, ready to show to parents.
+
+Air apps already show numbers, and an AI agent can turn them into a decision. What we add is a **validation layer** that checks the decision, the agent and the person who approves it.
 
 1. **An AI agent drafts the decision** from the air data and the forecast. If data is missing, the draft says so instead of guessing.
 2. **A person approves it** before it reaches the school.
-3. **An independent check watches both**, because the agent can be wrong, and a busy person can approve without reading.
+3. **The validation layer checks both**, because the agent can be wrong, and a busy person can approve without reading.
+
+Six criteria show whether this works: two measure the decision itself (C1, C2), and four measure the checks around it (C3 to C6).
 
 ## Where it stands
 
-This is a prototype, not ready for a school. The forecast works on real data, but on the mornings of 2026 it caught only about half of the bad ones, and almost half of its alerts were false. The drafting agent is still a simple rule-based stand-in, and no person approves the drafts yet. In simulation, the independent check notices when the agent starts leaving out evidence, but too late.
+This is a prototype, not ready for a school. The forecast works on real data, but on the mornings of 2026 it caught only about half of the bad ones, and almost half of its alerts were false. The drafting agent is still a simple rule-based stand-in, and no person approves the drafts yet. In simulation, the validation layer notices when the agent starts leaving out evidence, but too late.
 
 ## P — Problem: benefit and beneficiary
 
