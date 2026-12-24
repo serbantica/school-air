@@ -22,9 +22,9 @@ publish_check:
 
 ## The problem
 
-On some mornings, the air in a schoolyard can harm the children. They breathe more air per kilogram than adults, their lungs are still developing, and a short rise in pollution can make asthma worse ([European Environment Agency](https://www.eea.europa.eu/en/analysis/publications/air-pollution-and-childrens-health)). The pollution often cannot be seen, and the apps disagree.
+On some mornings the air in the schoolyard is polluted, and outdoor play or sport can [harm the children's health](https://www.eea.europa.eu/en/analysis/publications/air-pollution-and-childrens-health). The pollution often cannot be seen, and the apps disagree.
 
-The director answers for the children and can be wrong in two ways. Letting them out on a bad morning exposes them. Keeping them in on a good one costs them play and sport. And when parents call to ask why, there is no source to point to.
+The director has to decide anyway. A wrong yes exposes the children. A wrong no costs them play and sport. And when parents ask why, there is no source to point to.
 
 ## What we propose
 
