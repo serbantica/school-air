@@ -1,10 +1,10 @@
 ---
-title: "Pollution alerts a school can defend"
-summary: "A morning decision on outdoor time, with a source for every number, and a harness that checks the agent and the person who approves it."
+title: "Pollution this morning: do the children go out?"
+summary: "On a school morning in Bucharest, a director decides whether the children play outside, often without knowing how clean the air is."
 thread: "human-ai"
 sector: "Education (public sector)"
 solution:
-  need: "A pollution decision a school can explain to parents"
+  need: "Pollution this morning: do the children go out?"
   does: "Forecasts each station's morning air, drafts a decision with its sources, and says \"insufficient data\" instead of guessing."
   agents: "The forecast is live; the drafting agent is a rule-based stand-in and the human approval is not running yet."
 declared_stage: concept
@@ -16,9 +16,27 @@ publish_check:
   date: "2026/12/22"
 ---
 
-# Pollution alerts a school can defend
+# Pollution this morning: do the children go out?
 
-> A morning decision on outdoor time, with a source for every number, and a harness that checks the agent and the person who approves it.
+> On a school morning in Bucharest, a director decides whether the children play outside, often without knowing how clean the air is.
+
+## The problem
+
+On some mornings, the air in a schoolyard can harm the children. They breathe more air per kilogram than adults, their lungs are still developing, and a short rise in pollution can make asthma worse ([European Environment Agency](https://www.eea.europa.eu/en/analysis/publications/air-pollution-and-childrens-health)). The pollution often cannot be seen, and the apps disagree.
+
+The director answers for the children and can be wrong in two ways. Letting them out on a bad morning exposes them. Keeping them in on a good one costs them play and sport. And when parents call to ask why, there is no source to point to.
+
+## What we propose
+
+The system is designed to give the director a clear decision before 9: outside as usual, no sport, or indoors. Every number comes with its source and time, ready to show to parents. It works in three steps:
+
+1. **An AI agent drafts the decision** from the air data and the forecast. If data is missing, the draft says so instead of guessing.
+2. **A person approves it** before it reaches the school.
+3. **An independent check watches both**, because the agent can be wrong, and a busy person can approve without reading.
+
+## Where it stands
+
+This is a prototype, not ready for a school. The forecast works on real data, but on the mornings of 2026 it caught only about half of the bad ones, and almost half of its alerts were false. The drafting agent is still a simple rule-based stand-in, and no person approves the drafts yet. In simulation, the independent check notices when the agent starts leaving out evidence, but too late.
 
 ## P — Problem: benefit and beneficiary
 
@@ -34,7 +52,7 @@ publish_check:
 **Where validation belongs**
 
 - **Where the product could look fine while working against the beneficiary:** The human approval of the alert becomes a rubber stamp. The agent drafts each alert so that approval is automatic, and the human approves by inertia. On paper a human decides every alert; in fact nobody checks. Agent and human drift together: the agent remembers which drafts were approved, learns that short, confident texts pass, and starts leaving out the station that contradicts it; the human sees ever cleaner drafts and checks ever less. The approval rate rises and everything looks better.
-- **Title test:** Yes. "Pollution" names what the case is about (owner's requirement, 2026-12-21); "a school can defend" names the product's benefit: a decision the director can stand behind when parents call.
+- **Title test:** Yes. "Pollution" names what the case is about (owner's requirement, 2026-12-21); "do the children go out?" is the question the product answers for the director each morning. The earlier title, "Pollution alerts a school can defend", put the school's defence before the children.
 
 **Beneficiary:** The kindergarten or school director, and through them the children. Parents are a second audience: they see the exact values on the public dashboard.
 
