@@ -83,8 +83,9 @@
   <p class="note" id="tested"></p></div>
 
   <h2>What feeds this page</h2>
-  <p class="note">Every figure above is a <b>model</b> value, not a measurement. The official network's live readings need an account, requested and not yet granted; its public archive at the European Environment Agency stops on 23 November 2026. That archive is what the results are checked against. "Poor" and "very poor" follow the European Air Quality Index. Forecasts: CAMS Europe and DWD ICON-EU, through <a href="https://open-meteo.com/">Open-Meteo</a>. Measurements: <a href="https://www.eea.europa.eu/">EEA</a>.</p>
+  <p class="note">Every figure above is a <b>model</b> value, not a measurement. The official network's live readings need an account, requested and not yet granted; its public archive at the European Environment Agency stops on 23 November 2026. That archive is what the results are checked against. "Poor" and "very poor" follow the European Air Quality Index. Forecasts: CAMS Europe and DWD ICON-EU, through <a href="https://open-meteo.com/">Open-Meteo</a>. When the published data is over an hour old, your browser fetches the newest forecasts from Open-Meteo directly. Measurements: <a href="https://www.eea.europa.eu/">EEA</a>.</p>
 </main>
+<script src="flow.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
@@ -131,7 +132,7 @@ function draw() {
   $("approval").hidden = st.stale;
   if (data) {
     $("when").textContent = fmt(data.school_morning + "T10:00:00Z", { weekday: "long", day: "numeric", month: "long" }) + `, ${data.window[0]}:00–${data.window[1]}:00`;
-    $("asof").textContent = `Data as of ${fmt(data.generated_at, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, Bucharest time. Updated about once an hour.`;
+    $("asof").textContent = `Data as of ${fmt(data.generated_at, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, Bucharest time. Refreshed when you open the page, if older than an hour.`;
   }
   const names = { no2: "NO₂", pm2_5: "PM2.5", pm10: "PM10" };
   $("figs").replaceChildren(...(st.stale || !s ? [] : s.figures.map((f) => {
@@ -163,12 +164,26 @@ function draw() {
   }));
 }
 
-async function load() {
-  try { const r = await fetch("live.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; data = await r.json(); } catch { /* keep the old data: its age decides */ }
+// GitHub publishes live.json hours late, so when it is over an hour old the page fetches the same
+// forecasts itself (flow.js). If that fails, the file stays and the 3-hour rule still hides it.
+const REFRESH_AFTER_HOURS = 1;
+let busy = false;
+const ageHours = (d) => (d ? (Date.now() - new Date(d.generated_at)) / 36e5 : Infinity);
+const newer = (d) => { if (!(ageHours(d) > ageHours(data))) data = d; };
+
+async function load(asked) {
+  if (busy) return;
+  busy = true; $("again").disabled = true;
+  try { const r = await fetch("live.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; newer(await r.json()); } catch { /* keep the old data: its age decides */ }
+  if (asked || !(ageHours(data) <= REFRESH_AFTER_HOURS)) {
+    if (!state(data).stale) draw();
+    try { newer(await SchoolAir.refresh()); } catch (e) { console.warn("refresh failed:", e); }
+  }
+  busy = false; $("again").disabled = false;
   draw();
 }
 $("pick").addEventListener("change", (e) => { chosen = e.target.value; draw(); });
-$("again").addEventListener("click", load);
+$("again").addEventListener("click", () => load(true));
 load(); setInterval(load, 5 * 60 * 1000); setInterval(draw, 60 * 1000);
 
 fetch("data.json").then((r) => r.json()).then((d) => {
