@@ -170,7 +170,7 @@ If nobody approves by 8:45, the director sees "unapproved" and the raw data. The
 - How to run: `npm run test`, `npm run eval` (writes `results/eval.json`)
 - Tests: [tests/](tests/)
 - Evals and thresholds: [eval.py](eval.py), [spec/settings.json](spec/settings.json)
-- Dashboard: [dashboard/index.html](dashboard/index.html), refreshed hourly by [.github/workflows/pages.yml](.github/workflows/pages.yml)
+- Dashboard: [dashboard/index.html](dashboard/index.html), published on a schedule by [.github/workflows/pages.yml](.github/workflows/pages.yml). GitHub runs that schedule hours late, so when the file is over an hour old the reader's browser fetches the same forecasts itself ([dashboard/flow.js](dashboard/flow.js), a copy of `air/publish.py` that a test keeps identical)
 - Data: [data/archive/mornings.csv](data/archive/mornings.csv), built by [scripts/build_archive.py](scripts/build_archive.py) from the [EEA download service](https://aqportal.discomap.eea.europa.eu/download-data), and from CAMS Europe and DWD ICON-EU forecasts through [Open-Meteo](https://open-meteo.com/) (CC BY 4.0; its free service is for non-commercial use, so a client deployment needs a paid plan)
 - Map background: drawn by [scripts/build_map.py](scripts/build_map.py) from Overture Maps, © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)), Overture Maps Foundation
 - Forecaster: fitted by [scripts/train.py](scripts/train.py)

@@ -1,6 +1,7 @@
 # Publishes the dashboard (README live_url): the criteria this run computes and the
-# forecasts it fetches. No key and no commit. If a run is late or fails, the page
-# itself says "insufficient data" after 3 hours (criterion C5).
+# forecasts it fetches. No key and no commit. GitHub runs this schedule hours late, so
+# the page fetches the forecasts itself when live.json is over an hour old
+# (dashboard/flow.js). If that fails too, it says "insufficient data" after 3 hours (C5).
 # Requires Settings -> Pages -> Source: "GitHub Actions".
 name: dashboard
 
@@ -27,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm run -s eval
-      - run: mkdir -p _site && cp dashboard/index.html _site/ && cp results/eval.json _site/data.json
+      - run: mkdir -p _site && cp dashboard/index.html dashboard/flow.js spec/settings.json model/forecaster.json _site/ && cp results/eval.json _site/data.json
       - run: python3 scripts/refresh.py _site/live.json
       - uses: actions/upload-pages-artifact@v3
         with:
