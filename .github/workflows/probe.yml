@@ -1,4 +1,4 @@
-# Temporary: reads the public API documentation from a GitHub runner. No secrets.
+# Temporary: learns the names the ministry's API uses, so the reader is written against real data.
 name: probe
 on:
   push:
@@ -6,12 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
-  docs:
+  describe:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - run: |
-          curl -sSL -m 30 -o docs https://calitateaer.ro:8443/api-docs
-          jq -c '.paths|to_entries[]|select(.key|test("simplified|arbitrary/data|main/config"))' docs
-          echo SCHEMAS
-          jq -c '.components.schemas|to_entries[]' docs
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe_measured.py
+        env:
+          CALITATEAER_USER: ${{ secrets.CALITATEAER_USER }}
+          CALITATEAER_PASSWORD: ${{ secrets.CALITATEAER_PASSWORD }}
