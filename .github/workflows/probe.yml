@@ -1,0 +1,16 @@
+# Temporary: reads the public API documentation from a GitHub runner. No secrets.
+name: probe
+on:
+  push:
+    branches: ["claude/project-thread-6f4qee"]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: |
+          curl -sSL -m 30 -D - -o docs https://calitateaer.ro:8443/api-docs || curl -v -m 30 https://calitateaer.ro:8443/api-docs 2>&1 | tail -20
+          file docs; wc -c docs; head -c 60000 docs; echo
+          for p in v2/api-docs v3/api-docs swagger.json api-docs/swagger-ui-init.js swagger-ui.html; do echo "== $p"; curl -sSL -m 20 -o x -w '%{http_code} %{size_download}\n' "https://calitateaer.ro:8443/$p" && head -c 60000 x; echo; done
