@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/probe_measured.py
+      - run: python3 scripts/refresh_measured.py /tmp/m.json && cat /tmp/m.json
         env:
           CALITATEAER_USER: ${{ secrets.CALITATEAER_USER }}
           CALITATEAER_PASSWORD: ${{ secrets.CALITATEAER_PASSWORD }}
