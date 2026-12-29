@@ -5,7 +5,31 @@ from air import core
 u, p = os.environ.get("CALITATEAER_USER"), os.environ.get("CALITATEAER_PASSWORD")
 if not (u and p):
     sys.exit("secrets not set yet")
-AUTH = "Basic " + base64.b64encode(f"{u}:{p}".encode()).decode()
+import urllib.error
+def ask(user, pw, enc="utf-8"):
+    q = urllib.request.Request("https://calitateaer.ro:8443/airquality/simplified/data/recent/availableIntervals",
+                               headers={"Authorization": "Basic " + base64.b64encode(f"{user}:{pw}".encode(enc)).decode()})
+    try:
+        with urllib.request.urlopen(q, timeout=30) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return f"{e.code} {json.loads(e.read() or '{}').get('message')}"
+# Yes/no facts about the shape of the two secrets, never their content.
+for name, v in (("user", u), ("password", p)):
+    print(name, {"space or newline at the ends": v != v.strip(), "space or newline inside": any(c.isspace() for c in v.strip()),
+                 "non-ascii": not v.isascii(), "is a link": "://" in v, "quoted": v.strip()[:1] in "\"'"})
+print("same value twice:", u == p)
+tries = {"as saved": (u, p), "trimmed": (u.strip(), p.strip()), "swapped": (p.strip(), u.strip())}
+good = None
+for name, t in tries.items():
+    if name == "trimmed" and t == (u, p):
+        continue
+    r = ask(*t); print(name, "->", r)
+    if r == 200:
+        good = t; break
+if not good:
+    sys.exit("the account is refused")
+AUTH = "Basic " + base64.b64encode(":".join(good).encode()).decode()
 
 def get(path):
     q = urllib.request.Request("https://calitateaer.ro:8443/airquality/simplified" + path, headers={"Authorization": AUTH, "Accept-Encoding": "gzip"})
