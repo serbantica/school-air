@@ -63,7 +63,7 @@
     <h3 class="sub">Measured by the official network</h3>
     <p class="note" id="officialtime"></p>
     <div class="figs" id="official"></div>
-    <p class="note" id="officialnote"></p>
+    <p id="officialnote"></p>
     <h3 class="sub">Forecast for this hour</h3>
     <div class="figs" id="figs"></div>
     <p class="note" id="asof"></p>
@@ -189,9 +189,11 @@ function drawOfficial(id, card, clock, names) {
   const poor = fresh.filter((f) => f.value >= official.poor_from[f.pollutant]).map((f) => names[f.pollutant]);
   $("poornow").hidden = !poor.length;
   $("poornow").textContent = poor.length ? `The station already measures poor air (${poor.join(", ")}), whatever the forecast says.` : "";
-  $("officialnote").textContent = shown.length ? "Obtained free of charge through the RNMCA API. Informative, not official data."
-    : last ? `The last reading we have is from ${fmt(last, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, more than ${official.shown_hours} hours ago, so it is not shown.`
-    : "No recent official reading reached this page.";
+  // The network's terms ask for the source, the free API and "informative, not official" in plain sight.
+  const link = el("a", "calitateaer.ro"); link.href = "https://www.calitateaer.ro/";
+  $("officialnote").replaceChildren(...(shown.length
+    ? [el("b", "Data source: RNMCA"), ", Romania's National Air Quality Monitoring Network, ", link, ". Obtained free of charge through the RNMCA API. The data are informative, not official."]
+    : [last ? `The last reading we have is from ${fmt(last, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, more than ${official.shown_hours} hours ago, so it is not shown.` : "No recent official reading reached this page."]));
 }
 
 // GitHub publishes live.json hours late, so when it is over an hour old the page fetches the same
