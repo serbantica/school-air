@@ -61,8 +61,9 @@
     <p class="note" id="miss"></p>
     <p class="approval" id="approval"></p>
     <h3 class="sub">Measured by the official network</h3>
+    <p class="note" id="officialtime"></p>
     <div class="figs" id="official"></div>
-    <p class="note" id="officialnote"></p>
+    <p id="officialnote"></p>
     <h3 class="sub">Forecast for this hour</h3>
     <div class="figs" id="figs"></div>
     <p class="note" id="asof"></p>
@@ -181,14 +182,18 @@ function drawOfficial(id, card, clock, names) {
   const age = (f) => (Date.now() - new Date(f.time)) / 36e5;
   const shown = all.filter((f) => age(f) <= official.shown_hours && age(f) > -1 / 6);
   const fresh = shown.filter((f) => age(f) <= official.stale_after_hours);
-  $("official").replaceChildren(...shown.map((f) => card(f, `${clock(new Date(f.time) - 36e5)}–${clock(f.time)} average${f.state === "raw" ? ", not yet validated" : ""}${fresh.includes(f) ? "" : ` · ${Math.floor(age(f))} hours old`}`)));
+  $("official").replaceChildren(...shown.map((f) => card(f, `${fmt(new Date(f.time) - 36e5, { day: "numeric", month: "short" })}, ${clock(new Date(f.time) - 36e5)}–${clock(f.time)} average${f.state === "raw" ? ", not yet validated" : ""}${fresh.includes(f) ? "" : ` · ${Math.floor(age(f))} hours old`}`)));
   const last = all.reduce((a, f) => (!a || f.time > a ? f.time : a), null);
+  const newest = shown.reduce((a, f) => (!a || f.time > a ? f.time : a), null);
+  $("officialtime").textContent = newest ? `Latest measurement: ${fmt(new Date(newest) - 36e5, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, ${clock(new Date(newest) - 36e5)}–${clock(newest)}. Imported ${fmt(official.fetched_at, { day: "numeric", month: "long" })}, ${clock(official.fetched_at)}. Bucharest time.` : "";
   const poor = fresh.filter((f) => f.value >= official.poor_from[f.pollutant]).map((f) => names[f.pollutant]);
   $("poornow").hidden = !poor.length;
   $("poornow").textContent = poor.length ? `The station already measures poor air (${poor.join(", ")}), whatever the forecast says.` : "";
-  $("officialnote").textContent = shown.length ? "Obtained free of charge through the RNMCA API. Informative, not official data."
-    : last ? `The last reading we have is from ${fmt(last, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, more than ${official.shown_hours} hours ago, so it is not shown.`
-    : "No recent official reading reached this page.";
+  // The network's terms ask for the source, the free API and "informative, not official" in plain sight.
+  const link = el("a", "calitateaer.ro"); link.href = "https://www.calitateaer.ro/";
+  $("officialnote").replaceChildren(...(shown.length
+    ? [el("b", "Data source: RNMCA"), ", Romania's National Air Quality Monitoring Network, ", link, ". Obtained free of charge through the RNMCA API. The data are informative, not official."]
+    : [last ? `The last reading we have is from ${fmt(last, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, more than ${official.shown_hours} hours ago, so it is not shown.` : "No recent official reading reached this page."]));
 }
 
 // GitHub publishes live.json hours late, so when it is over an hour old the page fetches the same
