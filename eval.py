@@ -12,7 +12,7 @@ import random
 from air import auditor, core, draft, publish
 
 TH = core.SETTINGS["criteria"]
-LIVE = "model_only"  # what runs today: no live station readings yet
+LIVE = "model_only"  # what runs today: live readings are shown, not used in the decision
 
 
 def score(pairs):

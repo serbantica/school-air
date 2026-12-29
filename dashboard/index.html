@@ -27,6 +27,7 @@
   @media (min-width:760px) { .grid { grid-template-columns:1.1fr 1fr; } }
   .figs { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:12px; }
   .fig { border:1px solid var(--line); border-radius:8px; padding:10px; font-size:14px; }
+  .sub { font-size:14px; margin:16px 0 6px; }
   .fig b { font-size:22px; font-weight:600; }
   .tag { display:inline-block; border:1px solid var(--muted); color:var(--muted); border-radius:999px; padding:0 8px; font-size:12px; }
   .fig div { color:var(--muted); }
@@ -55,9 +56,14 @@
   <div class="card">
     <div class="row"><label for="pick">Station nearest the school</label> <select id="pick"></select> <button id="again" type="button">Check for newer data</button></div>
     <div class="decision" id="decision" aria-live="polite">Loading…</div>
+    <p class="approval" id="poornow" hidden></p>
     <p class="note" id="why"></p>
     <p class="note" id="miss"></p>
     <p class="approval" id="approval"></p>
+    <h3 class="sub">Measured by the official network</h3>
+    <div class="figs" id="official"></div>
+    <p class="note" id="officialnote"></p>
+    <h3 class="sub">Forecast for this hour</h3>
     <div class="figs" id="figs"></div>
     <p class="note" id="asof"></p>
   </div>
@@ -83,7 +89,7 @@
   <p class="note" id="tested"></p></div>
 
   <h2>What feeds this page</h2>
-  <p class="note">Every figure above is a <b>model</b> value, not a measurement. The official network's live readings need an account, requested and not yet granted; its public archive at the European Environment Agency stops on 23 November 2026. That archive is what the results are checked against. "Poor" and "very poor" follow the European Air Quality Index. Forecasts: CAMS Europe and DWD ICON-EU, through <a href="https://open-meteo.com/">Open-Meteo</a>. When the published data is over an hour old, your browser fetches the newest forecasts from Open-Meteo directly. Measurements: <a href="https://www.eea.europa.eu/">EEA</a>.</p>
+  <p class="note">The draft decision comes from the <b>forecast</b> alone; the official readings are shown next to it and do not change it yet. The readings come from the national network (RNMCA, <a href="https://www.calitateaer.ro/">calitateaer.ro</a>), obtained free of charge through its API. They are informative, not official: only the Ministry of Environment, Waters and Forests issues the official version. Each is the average of the hour shown, rounded here to a whole number and otherwise unchanged. The network's public archive at the European Environment Agency stops on 23 November 2026. That archive is what the results are checked against. "Poor" and "very poor" follow the European Air Quality Index, applied to hourly values: "poor" starts at 61 µg/m³ for NO₂, 51 for PM2.5 and 121 for PM10. Forecasts: CAMS Europe and DWD ICON-EU, through <a href="https://open-meteo.com/">Open-Meteo</a>. When the published data is over an hour old, your browser fetches the newest forecasts from Open-Meteo directly. Measurements: <a href="https://www.eea.europa.eu/">EEA</a>.</p>
 </main>
 <script src="flow.js"></script>
 <script>
@@ -106,7 +112,7 @@ function mark(level, x, y) {
 }
 function icon(level) { const s = mk("svg", { viewBox: "-11 -11 22 22", width: 26, height: 26, "aria-hidden": "true" }); s.append(mark(level, 0, 0)); return s; }
 
-let trust = null, data = null, chosen = "B-3";
+let trust = null, data = null, official = null, chosen = "B-3";
 const fmt = (t, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", ...o }).format(new Date(t));
 
 // Second lock on criterion C5: the page is a file, so it can go stale after it was built.
@@ -132,16 +138,19 @@ function draw() {
   $("approval").hidden = st.stale;
   if (data) {
     $("when").textContent = fmt(data.school_morning + "T10:00:00Z", { weekday: "long", day: "numeric", month: "long" }) + `, ${data.window[0]}:00–${data.window[1]}:00`;
-    $("asof").textContent = `Data as of ${fmt(data.generated_at, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, Bucharest time. Refreshed when you open the page, if older than an hour.`;
+    $("asof").textContent = `Forecast as of ${fmt(data.generated_at, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, Bucharest time. Refreshed when you open the page, if older than an hour. Official readings arrive a few times a day.`;
   }
   const names = { no2: "NO₂", pm2_5: "PM2.5", pm10: "PM10" };
-  $("figs").replaceChildren(...(st.stale || !s ? [] : s.figures.map((f) => {
+  const clock = (t) => fmt(t, { hour: "2-digit", minute: "2-digit" });
+  const card = (f, time) => {
     const c = el("div"); c.className = "fig";
     const v = el("p"); v.style.margin = 0; const b = el("b", Math.round(f.value)); v.append(names[f.pollutant] + " ", b, " " + f.unit);
     const k = el("span", f.kind); k.className = "tag";
-    c.append(v, k, el("div", `Station ${f.station}, ${fmt(f.time, { hour: "2-digit", minute: "2-digit" })}`), el("div", f.source));
+    c.append(v, k, el("div", `Station ${f.station}, ${time}`), el("div", f.source));
     return c;
-  })));
+  };
+  $("figs").replaceChildren(...(st.stale || !s ? [] : s.figures.map((f) => card(f, clock(f.time)))));
+  drawOfficial(s ? s.id : chosen, card, clock, names);
   const pick = $("pick");
   if (pick.options.length !== list.length) pick.replaceChildren(...list.map((x) => { const o = el("option", `${x.id} · ${x.area}`); o.value = x.id; return o; }));
   if (s) pick.value = s.id;
@@ -164,6 +173,22 @@ function draw() {
   }));
 }
 
+// The readings live in their own file: they need an account, so only the scheduled job can fetch them.
+// Each reading is judged by its own time; one older than the limit is not shown (criterion C5).
+function drawOfficial(id, card, clock, names) {
+  const all = official?.stations.find((x) => x.id === id)?.figures || [];
+  const age = (f) => (Date.now() - new Date(f.time)) / 36e5;
+  const fresh = all.filter((f) => age(f) <= official.stale_after_hours && age(f) > -1 / 6);
+  $("official").replaceChildren(...fresh.map((f) => card(f, `${clock(new Date(f.time) - 36e5)}–${clock(f.time)} average${f.state === "raw" ? ", not yet validated" : ""}`)));
+  const last = all.reduce((a, f) => (!a || f.time > a ? f.time : a), null);
+  const poor = fresh.filter((f) => f.value >= official.poor_from[f.pollutant]).map((f) => names[f.pollutant]);
+  $("poornow").hidden = !poor.length;
+  $("poornow").textContent = poor.length ? `The station already measures poor air (${poor.join(", ")}), whatever the forecast says.` : "";
+  $("officialnote").textContent = fresh.length ? "Obtained free of charge through the RNMCA API. Informative, not official data."
+    : last ? `The last reading we have is from ${fmt(last, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, more than ${official.stale_after_hours} hours ago, so it is not shown.`
+    : "No recent official reading reached this page.";
+}
+
 // GitHub publishes live.json hours late, so when it is over an hour old the page fetches the same
 // forecasts itself (flow.js). If that fails, the file stays and the 3-hour rule still hides it.
 const REFRESH_AFTER_HOURS = 1;
@@ -175,6 +200,7 @@ async function load(asked) {
   if (busy) return;
   busy = true; $("again").disabled = true;
   try { const r = await fetch("live.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; newer(await r.json()); } catch { /* keep the old data: its age decides */ }
+  try { const r = await fetch("measured.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; official = await r.json(); } catch { /* keep the old readings: their time decides */ }
   if (asked || !(ageHours(data) <= REFRESH_AFTER_HOURS)) {
     if (!state(data).stale) draw();
     try { newer(await SchoolAir.refresh()); } catch (e) { console.warn("refresh failed:", e); }

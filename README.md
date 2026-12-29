@@ -115,7 +115,7 @@ flowchart LR
 
 | Component | Role | Replaceable | Current choice |
 |---|---|---|---|
-| Public data | Measured and forecast NO2, PM2.5, PM10 | yes | CAMS Europe and DWD ICON-EU through Open-Meteo (model, live); EEA archive (measured, history). Next: OpenAQ citizen sensors (measured PM2.5) and calitateaer.ro, once access is granted |
+| Public data | Measured and forecast NO2, PM2.5, PM10 | yes | CAMS Europe and DWD ICON-EU through Open-Meteo (model, live); RNMCA, calitateaer.ro, through its free API (measured, live; informative, not official; shown, not yet used in the decision); EEA archive (measured, history) |
 | Collector | Fetches the data and checks its age | no | Rules |
 | Forecaster | Estimates the 9-13 level per station | yes | Logistic regression, fitted on 2023-2025 ([model/forecaster.json](model/forecaster.json)) |
 | Verifier | Compares neighbouring stations; may mark a sensor as suspect, never delete it | no | Rules |

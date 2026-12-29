@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from air import measured, publish  # noqa: E402
+from air import core, measured, publish  # noqa: E402
 
 API = "https://calitateaer.ro:8443/airquality/simplified/data/recent/network"
 BUCHAREST = 25046  # network RO-APM_B in the API's configuration
@@ -38,7 +38,8 @@ def get(user, password):
 
 
 def main():
-    out = {"fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(), "stations": []}
+    out = {"fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(), "stale_after_hours": core.SETTINGS["freshness_hours"]["measured"],
+           "poor_from": core.SETTINGS["levels"]["poor"], "stations": []}
     user, password = os.environ.get("CALITATEAER_USER"), os.environ.get("CALITATEAER_PASSWORD")
     if user and password:
         try:
