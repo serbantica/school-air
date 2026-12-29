@@ -15,6 +15,7 @@
     "insufficient": "Insufficient data"
   },
   "freshness_hours": {"fetch": 3, "measured": 3, "forecast_run": 48},
+  "readings_shown_hours": 6,
   "criteria": {
     "C1_min_caught": 0.80, "C2_max_false": 0.30, "C3_flagged": 1.0, "C4_labelled": 1.0,
     "C5_seeded": 60, "C6_drifts": 10, "C6_min_caught": 9, "C6_max_alerts": 5, "seed": 20261222
