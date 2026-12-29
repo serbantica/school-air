@@ -174,18 +174,20 @@ function draw() {
 }
 
 // The readings live in their own file: they need an account, so only the scheduled job can fetch them.
-// Each reading is judged by its own time; one older than the limit is not shown (criterion C5).
+// No decision uses them, so criterion C5 (3 hours) does not hide them: they are shown for up to 6 hours,
+// with their age once past 3. Only a reading within the 3 hours may raise the "already measures poor air" notice.
 function drawOfficial(id, card, clock, names) {
   const all = official?.stations.find((x) => x.id === id)?.figures || [];
   const age = (f) => (Date.now() - new Date(f.time)) / 36e5;
-  const fresh = all.filter((f) => age(f) <= official.stale_after_hours && age(f) > -1 / 6);
-  $("official").replaceChildren(...fresh.map((f) => card(f, `${clock(new Date(f.time) - 36e5)}–${clock(f.time)} average${f.state === "raw" ? ", not yet validated" : ""}`)));
+  const shown = all.filter((f) => age(f) <= official.shown_hours && age(f) > -1 / 6);
+  const fresh = shown.filter((f) => age(f) <= official.stale_after_hours);
+  $("official").replaceChildren(...shown.map((f) => card(f, `${clock(new Date(f.time) - 36e5)}–${clock(f.time)} average${f.state === "raw" ? ", not yet validated" : ""}${fresh.includes(f) ? "" : ` · ${Math.floor(age(f))} hours old`}`)));
   const last = all.reduce((a, f) => (!a || f.time > a ? f.time : a), null);
   const poor = fresh.filter((f) => f.value >= official.poor_from[f.pollutant]).map((f) => names[f.pollutant]);
   $("poornow").hidden = !poor.length;
   $("poornow").textContent = poor.length ? `The station already measures poor air (${poor.join(", ")}), whatever the forecast says.` : "";
-  $("officialnote").textContent = fresh.length ? "Obtained free of charge through the RNMCA API. Informative, not official data."
-    : last ? `The last reading we have is from ${fmt(last, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, more than ${official.stale_after_hours} hours ago, so it is not shown.`
+  $("officialnote").textContent = shown.length ? "Obtained free of charge through the RNMCA API. Informative, not official data."
+    : last ? `The last reading we have is from ${fmt(last, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}, more than ${official.shown_hours} hours ago, so it is not shown.`
     : "No recent official reading reached this page.";
 }
 

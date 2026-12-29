@@ -39,6 +39,7 @@ def get(user, password):
 
 def main():
     out = {"fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(), "stale_after_hours": core.SETTINGS["freshness_hours"]["measured"],
+           "shown_hours": core.SETTINGS["readings_shown_hours"],
            "poor_from": core.SETTINGS["levels"]["poor"], "stations": []}
     user, password = os.environ.get("CALITATEAER_USER"), os.environ.get("CALITATEAER_PASSWORD")
     if user and password:
