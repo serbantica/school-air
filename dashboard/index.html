@@ -134,7 +134,7 @@ function draw() {
   $("why").textContent = st.stale ? st.why + " No decision is shown, because old data can look like clean air."
     : `Estimated chance that the air reaches "poor" here between ${data.window[0]}:00 and ${data.window[1]}:00: ${Math.round(s.risk * 100)}%.`;
   $("miss").textContent = st.stale || !trust ? "" : trust;
-  $("approval").textContent = "Unapproved: no person has checked this draft. In this version the approval step is not running yet.";
+  $("approval").replaceChildren(el("b", "Automatic draft, not checked by a person."), " The step where someone approves it is not built yet.");
   $("approval").hidden = st.stale;
   if (data) {
     $("when").textContent = fmt(data.school_morning + "T10:00:00Z", { weekday: "long", day: "numeric", month: "long" }) + `, ${data.window[0]}:00–${data.window[1]}:00`;
