@@ -19,10 +19,10 @@ for name, v in (("user", u), ("password", p)):
     print(name, {"space or newline at the ends": v != v.strip(), "space or newline inside": any(c.isspace() for c in v.strip()),
                  "non-ascii": not v.isascii(), "is a link": "://" in v, "quoted": v.strip()[:1] in "\"'"})
 print("same value twice:", u == p)
-tries = {"as saved": (u, p), "trimmed": (u.strip(), p.strip()), "swapped": (p.strip(), u.strip())}
+tries = {"as saved": (u, p), "hash for at": (u.replace("@", "#"), p), "trimmed": (u.strip(), p.strip()), "swapped": (p.strip(), u.strip())}
 good = None
 for name, t in tries.items():
-    if name == "trimmed" and t == (u, p):
+    if name != "as saved" and t == (u, p):
         continue
     r = ask(*t); print(name, "->", r)
     if r == 200:
